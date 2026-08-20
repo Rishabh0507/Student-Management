@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum DocumentSharePermission {
+  VIEW
+  EDIT
+}
+
+model User {
+  id             String          @id @default(uuid()) @db.VarChar(36)
+  name           String          @db.VarChar(255)
+  email          String          @unique @db.VarChar(255)
+  passwordHash   String          @map("password_hash") @db.VarChar(255)
+  ownedDocuments Document[]      @relation("DocumentOwner")
+  documentShares DocumentShare[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Document {
+  id        String          @id @default(uuid()) @db.VarChar(36)
+  title     String          @db.VarChar(255)
+  content   Json
+  ownerId   String          @map("owner_id") @db.VarChar(36)
+  owner     User            @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  shares    DocumentShare[]
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@index([ownerId])
+  @@index([updatedAt])
+  @@map("documents")
+}
+
+model DocumentShare {
+  id         String                  @id @default(uuid()) @db.VarChar(36)
+  documentId String                  @map("document_id") @db.VarChar(36)
+  userId     String                  @map("user_id") @db.VarChar(36)
+  permission DocumentSharePermission
+  document   Document                @relation(fields: [documentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user       User                    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt  DateTime                @default(now()) @map("created_at")
+
+  @@unique([documentId, userId])
+  @@index([documentId])
+  @@index([userId])
+  @@map("document_shares")
+}
