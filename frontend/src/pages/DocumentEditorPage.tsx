@@ -9,11 +9,13 @@ import {
   Italic,
   List,
   ListOrdered,
+  Share2,
   Underline as UnderlineIcon,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ShareDocumentModal } from '../components/ShareDocumentModal';
 import { getDocument, updateDocument } from '../services/documentsService';
 import type { DocumentAccessRole, DocumentContent, DocumentDetails } from '../types/document';
 import { getErrorMessage } from '../utils/errorMessage';
@@ -40,10 +42,12 @@ export function DocumentEditorPage() {
   const [error, setError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
   const [lastSavedSnapshot, setLastSavedSnapshot] = useState('');
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const isApplyingLoadedContent = useRef(false);
   const latestSnapshot = useRef('');
 
   const canEdit = canEditDocument(document?.accessRole);
+  const canManageSharing = document?.accessRole === 'OWNER';
 
   const editor = useEditor(
     {
@@ -227,7 +231,19 @@ export function DocumentEditorPage() {
         <Link className="text-link" to="/dashboard">
           Back to dashboard
         </Link>
-        <span className="permission-badge">{document.accessRole}</span>
+        <div className="editor-toolbar-actions">
+          {canManageSharing ? (
+            <button
+              className="secondary-button action-button"
+              type="button"
+              onClick={() => setIsShareModalOpen(true)}
+            >
+              <Share2 size={18} />
+              Share
+            </button>
+          ) : null}
+          <span className="permission-badge">{document.accessRole}</span>
+        </div>
       </div>
 
       <label className="title-field" htmlFor="document-title">
@@ -252,6 +268,13 @@ export function DocumentEditorPage() {
         {!canEdit ? <p className="state-message">Read-only</p> : <span />}
         <span className={`save-status save-status-${saveStatus}`}>{getSaveStatusText(saveStatus)}</span>
       </div>
+
+      {isShareModalOpen && documentId ? (
+        <ShareDocumentModal
+          documentId={documentId}
+          onClose={() => setIsShareModalOpen(false)}
+        />
+      ) : null}
     </section>
   );
 }

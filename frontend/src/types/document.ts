@@ -47,3 +47,17 @@ export type UpdateDocumentInput = {
   title?: string;
   content?: DocumentContent;
 };
+
+export type DocumentShare = {
+  id: string;
+  documentId: string;
+  userId: string;
+  permission: DocumentPermission;
+  createdAt: string;
+  user: User;
+};
+
+export type ShareDocumentInput = {
+  userId: string;
+  permission: DocumentPermission;
+};

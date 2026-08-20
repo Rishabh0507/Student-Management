@@ -41,3 +41,14 @@ export function updateDocument(documentId: string, data: UpdateDocumentInput) {
     data,
   });
 }
+
+export function importDocument(file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  return apiRequest<DocumentSummary>({
+    method: 'POST',
+    url: '/documents/import',
+    formData,
+  });
+}

@@ -1,7 +1,7 @@
-import { FilePlus2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { FilePlus2, Upload } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createDocument, listDocuments, listSharedWithMe } from '../services/documentsService';
+import { createDocument, importDocument, listDocuments, listSharedWithMe } from '../services/documentsService';
 import type { DocumentSummary, SharedDocumentSummary } from '../types/document';
 import { getErrorMessage } from '../utils/errorMessage';
 
@@ -11,7 +11,9 @@ export function DashboardPage() {
   const [sharedDocuments, setSharedDocuments] = useState<SharedDocumentSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -70,17 +72,37 @@ export function DashboardPage() {
           <p className="app-kicker">Dashboard</p>
           <h2 id="dashboard-title">Document Dashboard</h2>
         </div>
-        <button
-          className="primary-button action-button"
-          type="button"
-          onClick={() => {
-            void handleCreateDocument();
-          }}
-          disabled={isCreating}
-        >
-          <FilePlus2 size={18} />
-          {isCreating ? 'Creating...' : 'New Document'}
-        </button>
+        <div className="page-heading-actions">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".txt,.md,text/plain,text/markdown"
+            hidden
+            onChange={(event) => {
+              void handleImportFile(event);
+            }}
+          />
+          <button
+            className="secondary-button action-button"
+            type="button"
+            disabled={isImporting}
+            onClick={() => importInputRef.current?.click()}
+          >
+            <Upload size={18} />
+            {isImporting ? 'Importing...' : 'Import File'}
+          </button>
+          <button
+            className="primary-button action-button"
+            type="button"
+            onClick={() => {
+              void handleCreateDocument();
+            }}
+            disabled={isCreating}
+          >
+            <FilePlus2 size={18} />
+            {isCreating ? 'Creating...' : 'New Document'}
+          </button>
+        </div>
       </div>
 
       {error ? <p className="form-error">{error}</p> : null}
@@ -184,4 +206,9 @@ function formatDate(value: string) {
     day: 'numeric',
     year: 'numeric',
   }).format(new Date(value));
+}
+
+function isSupportedImportFile(file: File) {
+  const lowerName = file.name.toLowerCase();
+  return lowerName.endsWith('.txt') || lowerName.endsWith('.md');
 }

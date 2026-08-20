@@ -7,6 +7,7 @@ type ApiRequestConfig = {
   method?: string;
   url: string;
   data?: unknown;
+  formData?: FormData;
   headers?: HeadersInit;
 };
 
@@ -14,6 +15,7 @@ export async function apiRequest<T>({
   method = 'GET',
   url,
   data,
+  formData,
   headers,
 }: ApiRequestConfig): Promise<T> {
   const token = getAccessToken();
@@ -24,7 +26,7 @@ export async function apiRequest<T>({
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
-    body: data ? JSON.stringify(data) : undefined,
+    body: formData ?? (data ? JSON.stringify(data) : undefined),
   });
 
   if (response.ok) {
