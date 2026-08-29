@@ -1,5 +1,5 @@
 {
-  "name": "document-editor-backend",
+  "name": "student-management-system",
   "version": "0.1.0",
   "description": "NestJS backend infrastructure for a document editor application.",
   "private": true,

@@ -27,7 +27,8 @@ export function storeAuth(user: User = testUser) {
 }
 
 export const testUser: User = {
-  id: 'user-1',
-  name: 'Demo Owner',
-  email: 'owner@example.com',
+  id: 2,
+  name: 'Maya Patel',
+  email: 'maya.patel@example.com',
+  role: 'STUDENT',
 };

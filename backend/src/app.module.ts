@@ -1,12 +1,15 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ActivityModule } from './activity/activity.module';
 import { AuthModule } from './auth/auth.module';
 import configuration from './config/configuration';
 import { envValidationSchema } from './config/env.validation';
-import { DocumentsModule } from './documents/documents.module';
+import { CoursesModule } from './courses/courses.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { HealthModule } from './health/health.module';
+import { LessonsModule } from './lessons/lessons.module';
 import { PrismaModule } from './prisma/prisma.module';
-import { SharingModule } from './sharing/sharing.module';
+import { ProgressModule } from './progress/progress.module';
 
 @Module({
   imports: [
@@ -21,11 +24,14 @@ import { SharingModule } from './sharing/sharing.module';
       },
       validationSchema: envValidationSchema,
     }),
+    ActivityModule,
     AuthModule,
-    DocumentsModule,
+    CoursesModule,
+    DashboardModule,
     HealthModule,
+    LessonsModule,
     PrismaModule,
-    SharingModule,
+    ProgressModule,
   ],
 })
 export class AppModule {}

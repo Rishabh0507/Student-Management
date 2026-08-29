@@ -1,4 +1,8 @@
+import type { UserRole } from '@prisma/client';
+
 export type JwtPayload = {
-  sub: string;
+  sub: number;
+  userId: number;
   email: string;
+  role: UserRole;
 };

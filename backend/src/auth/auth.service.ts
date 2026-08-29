@@ -1,12 +1,18 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import type { UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthenticatedUser } from './types/authenticated-user.type';
 import type { JwtPayload } from './types/jwt-payload.type';
 
-type LoginResult = {
+export type LoginResult = {
   accessToken: string;
+  token: string;
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
   user: AuthenticatedUser;
 };
 
@@ -24,6 +30,7 @@ export class AuthService {
         id: true,
         email: true,
         name: true,
+        role: true,
         passwordHash: true,
       },
     });
@@ -42,15 +49,25 @@ export class AuthService {
       id: user.id,
       email: user.email,
       name: user.name,
+      role: user.role,
     };
 
     const payload: JwtPayload = {
       sub: user.id,
+      userId: user.id,
       email: user.email,
+      role: user.role,
     };
 
+    const accessToken = await this.jwtService.signAsync(payload);
+
     return {
-      accessToken: await this.jwtService.signAsync(payload),
+      accessToken,
+      token: accessToken,
+      id: authenticatedUser.id,
+      name: authenticatedUser.name,
+      email: authenticatedUser.email,
+      role: authenticatedUser.role,
       user: authenticatedUser,
     };
   }

@@ -1,5 +1,8 @@
+import type { UserRole } from '@prisma/client';
+
 export type AuthenticatedUser = {
-  id: string;
+  id: number;
   email: string;
   name: string;
+  role: UserRole;
 };

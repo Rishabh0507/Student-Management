@@ -1,7 +1,10 @@
+export type UserRole = 'STUDENT' | 'MENTOR';
+
 export type User = {
-  id: string;
+  id: number | string;
   name: string;
   email: string;
+  role?: UserRole;
 };
 
 export type LoginCredentials = {
@@ -11,5 +14,10 @@ export type LoginCredentials = {
 
 export type AuthResponse = {
   accessToken: string;
+  token?: string;
   user: User;
+  id?: number;
+  name?: string;
+  email?: string;
+  role?: UserRole;
 };

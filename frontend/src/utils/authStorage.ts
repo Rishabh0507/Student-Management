@@ -1,8 +1,8 @@
 import type { User } from '../types/auth';
 import { isTokenExpired } from './token';
 
-const TOKEN_KEY = 'documentEditor.accessToken';
-const USER_KEY = 'documentEditor.user';
+const TOKEN_KEY = 'studentDashboard.accessToken';
+const USER_KEY = 'studentDashboard.user';
 
 export type StoredAuth = {
   accessToken: string;

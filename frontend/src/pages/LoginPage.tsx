@@ -1,3 +1,4 @@
+import { GraduationCap } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -13,8 +14,8 @@ export function LoginPage() {
   const { login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('owner@example.com');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('maya.patel@example.com');
+  const [password, setPassword] = useState('DashboardPassword123!');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -36,23 +37,32 @@ export function LoginPage() {
     }
   }
 
+  function handleQuickFill(sampleEmail: string) {
+    setEmail(sampleEmail);
+    setPassword('DashboardPassword123!');
+  }
+
   return (
     <main className="login-page">
       <section className="login-panel" aria-labelledby="login-title">
         <div className="login-heading">
-          <p className="app-kicker">Document Editor</p>
-          <h1 id="login-title">Sign in</h1>
+          <div className="login-icon">
+            <GraduationCap size={32} />
+          </div>
+          <p className="app-kicker">Student Portal</p>
+          <h1 id="login-title">Sign in to Dashboard</h1>
         </div>
 
         <form onSubmit={(event) => void handleSubmit(event)} className="login-form">
           <label>
-            <span>Email</span>
+            <span>Email Address</span>
             <input
               autoComplete="email"
               name="email"
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              placeholder="e.g. maya.patel@example.com"
               required
             />
           </label>
@@ -64,14 +74,35 @@ export function LoginPage() {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              placeholder="Enter your password"
               required
             />
           </label>
           {error ? <p className="form-error">{error}</p> : null}
           <button className="primary-button" type="submit" disabled={isLoading}>
-            {isLoading ? 'Signing in...' : 'Login'}
+            {isLoading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+
+        <div className="demo-accounts">
+          <p className="demo-accounts-title">Quick Demo Login:</p>
+          <div className="demo-buttons">
+            <button
+              type="button"
+              className="demo-btn"
+              onClick={() => handleQuickFill('maya.patel@example.com')}
+            >
+              Maya (Student)
+            </button>
+            <button
+              type="button"
+              className="demo-btn"
+              onClick={() => handleQuickFill('mentor@example.com')}
+            >
+              Jordan (Mentor)
+            </button>
+          </div>
+        </div>
       </section>
     </main>
   );

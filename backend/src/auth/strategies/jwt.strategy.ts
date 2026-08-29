@@ -20,12 +20,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
+    const rawId = payload.sub ?? payload.userId;
+    const userId = typeof rawId === 'number' ? rawId : Number(rawId);
+
+    if (Number.isNaN(userId)) {
+      throw new UnauthorizedException('Invalid authentication token.');
+    }
+
     const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
+      where: { id: userId },
       select: {
         id: true,
         email: true,
         name: true,
+        role: true,
       },
     });
 

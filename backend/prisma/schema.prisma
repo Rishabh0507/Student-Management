@@ -7,50 +7,73 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum DocumentSharePermission {
-  VIEW
-  EDIT
+enum UserRole {
+  STUDENT
+  MENTOR
+}
+
+enum ActivityType {
+  LESSON_STARTED
+  LESSON_COMPLETED
+  STUDY_SESSION
 }
 
 model User {
-  id             String          @id @default(uuid()) @db.VarChar(36)
-  name           String          @db.VarChar(255)
-  email          String          @unique @db.VarChar(255)
-  passwordHash   String          @map("password_hash") @db.VarChar(255)
-  ownedDocuments Document[]      @relation("DocumentOwner")
-  documentShares DocumentShare[]
-  createdAt      DateTime        @default(now()) @map("created_at")
-  updatedAt      DateTime        @updatedAt @map("updated_at")
+  id             Int             @id @default(autoincrement())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  role           UserRole        @default(STUDENT)
+  progress       Progress[]
+  activityEvents ActivityEvent[]
+  createdAt      DateTime        @default(now())
 
-  @@map("users")
+  @@index([role])
 }
 
-model Document {
-  id        String          @id @default(uuid()) @db.VarChar(36)
-  title     String          @db.VarChar(255)
-  content   Json
-  ownerId   String          @map("owner_id") @db.VarChar(36)
-  owner     User            @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  shares    DocumentShare[]
-  createdAt DateTime        @default(now()) @map("created_at")
-  updatedAt DateTime        @updatedAt @map("updated_at")
-
-  @@index([ownerId])
-  @@index([updatedAt])
-  @@map("documents")
+model Course {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  lessons     Lesson[]
+  createdAt   DateTime @default(now())
 }
 
-model DocumentShare {
-  id         String                  @id @default(uuid()) @db.VarChar(36)
-  documentId String                  @map("document_id") @db.VarChar(36)
-  userId     String                  @map("user_id") @db.VarChar(36)
-  permission DocumentSharePermission
-  document   Document                @relation(fields: [documentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  user       User                    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt  DateTime                @default(now()) @map("created_at")
+model Lesson {
+  id        Int        @id @default(autoincrement())
+  courseId  Int
+  title     String
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress  Progress[]
+  createdAt DateTime   @default(now())
 
-  @@unique([documentId, userId])
-  @@index([documentId])
-  @@index([userId])
-  @@map("document_shares")
+  @@index([courseId])
+}
+
+model Progress {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  lessonId  Int
+  completed Boolean  @default(false)
+  timeSpent Int      @default(0)
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, lessonId])
+  @@index([studentId])
+  @@index([lessonId])
+  @@index([studentId, completed])
+}
+
+model ActivityEvent {
+  id        Int          @id @default(autoincrement())
+  studentId Int
+  type      ActivityType
+  duration  Int          @default(0)
+  student   User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@index([studentId, createdAt])
+  @@index([type])
 }
